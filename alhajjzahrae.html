@@ -1,0 +1,264 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مسابقة الحج - مدرسة الزهراء</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f0fdf4;
+            background-image: url("https://www.transparenttextures.com/patterns/arabesque.png");
+        }
+        .amiri { font-family: 'Amiri', serif; }
+        .game-card {
+            perspective: 1000px;
+        }
+        .option-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateX(-10px);
+            background-color: #ecfdf5;
+            border-color: #10b981;
+        }
+        .correct { background-color: #d1fae5 !important; border-color: #10b981 !important; color: #065f46 !important; }
+        .wrong { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #991b1b !important; }
+        
+        @keyframes celebrate {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .winner-anim { animation: celebrate 0.5s ease-in-out infinite; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-3xl w-full bg-white rounded-[2rem] shadow-2xl overflow-hidden border-4 border-emerald-600">
+        <!-- Header Section -->
+        <header class="bg-emerald-700 p-6 text-white text-center relative">
+            <div class="absolute top-2 right-4 opacity-10 text-6xl">🕋</div>
+            <h2 class="text-xs md:text-sm font-light opacity-80 mb-1 tracking-[0.2em]">المملكة المغربية - التعليم العتيق</h2>
+            <h1 class="text-xl md:text-2xl font-bold mb-2">مدرسة الزهراء الخاصة للتعليم العتيق</h1>
+            <div class="h-1 w-20 bg-amber-400 mx-auto rounded-full mb-3"></div>
+            <p class="text-lg amiri font-bold text-emerald-100">نشاط تفاعلي: رحلة التحدي في مناسك الحج</p>
+            <p class="text-sm opacity-90 italic">للمستوى السادس ابتدائي</p>
+        </header>
+
+        <!-- Main Game Area -->
+        <div class="p-6 md:p-10">
+            
+            <!-- Intro Screen -->
+            <div id="intro-screen" class="text-center space-y-6">
+                <div class="text-7xl">🌟</div>
+                <h3 class="text-2xl font-bold text-emerald-900">مرحباً بكنّ في مسابقة الحج الكبرى!</h3>
+                <p class="text-gray-600 leading-relaxed max-w-md mx-auto">
+                    أمامكِ 20 سؤالاً مشوقاً لاختبار معلوماتكِ الفقهية في باب الحج على مذهب الإمام مالك رحمه الله.
+                </p>
+                <button onclick="startGame()" class="bg-amber-500 hover:bg-amber-600 text-white text-xl font-bold px-12 py-4 rounded-2xl shadow-lg transition-transform hover:scale-105 active:scale-95">
+                    ابدئي الرحلة الآن 🚀
+                </button>
+            </div>
+
+            <!-- Quiz Screen -->
+            <div id="quiz-screen" class="hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <div class="flex flex-col">
+                        <span class="text-sm text-emerald-600 font-bold">المرحلة</span>
+                        <span id="question-number" class="text-2xl font-black text-emerald-800">1 / 20</span>
+                    </div>
+                    <div class="text-center">
+                        <div id="timer" class="text-xl font-mono font-bold text-amber-600">00:00</div>
+                    </div>
+                    <div class="flex flex-col items-end">
+                        <span class="text-sm text-emerald-600 font-bold">النقاط</span>
+                        <span id="score-display" class="text-2xl font-black text-emerald-800">0</span>
+                    </div>
+                </div>
+
+                <div class="w-full bg-gray-100 h-3 rounded-full mb-8 overflow-hidden">
+                    <div id="progress-bar" class="bg-emerald-500 h-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+
+                <div id="question-box" class="min-h-[120px] mb-8">
+                    <h4 id="question-text" class="text-xl md:text-2xl font-bold text-gray-800 leading-tight"></h4>
+                </div>
+
+                <div id="options-container" class="grid grid-cols-1 gap-3">
+                    <!-- Options go here -->
+                </div>
+
+                <div id="feedback-area" class="mt-6 hidden p-4 rounded-xl text-center font-bold animate-pulse">
+                    <!-- Feedback text -->
+                </div>
+
+                <div class="mt-8 flex justify-center">
+                    <button id="next-btn" onclick="nextQuestion()" class="hidden bg-emerald-700 text-white px-8 py-3 rounded-xl font-bold hover:bg-emerald-800 transition-all flex items-center gap-2">
+                        <span>المرحلة التالية</span>
+                        <span>⬅️</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Result Screen -->
+            <div id="result-screen" class="hidden text-center space-y-6 py-8">
+                <div id="result-emoji" class="text-8xl mb-4">🏆</div>
+                <h2 class="text-3xl font-bold text-emerald-900" id="result-title">إنجاز رائع!</h2>
+                <div class="bg-emerald-50 p-6 rounded-3xl inline-block">
+                    <p class="text-gray-600 mb-1">لقد حصلتِ على مجموع نقاط:</p>
+                    <div class="text-5xl font-black text-emerald-700" id="final-score">0</div>
+                </div>
+                <p id="result-msg" class="text-lg text-gray-700 max-w-sm mx-auto"></p>
+                <div class="pt-6">
+                    <button onclick="location.reload()" class="bg-emerald-700 text-white px-10 py-4 rounded-2xl font-bold hover:bg-emerald-800 shadow-lg">
+                        إعادة التحدي 🔄
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Audio Placeholders (Optional) -->
+    <audio id="sound-correct" src="https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3"></audio>
+    <audio id="sound-wrong" src="https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3"></audio>
+
+    <script>
+        const quizData = [
+            { q: "ما هو حكم 'نية الدخول في الحج' عند المالكية؟", a: ["ركن", "واجب", "سنة"], c: 0, info: "النية هي الإحرام، وهي أول الأركان الأربعة." },
+            { q: "ميقات أهل المغرب (الذي تمر منه تلميذات الزهراء) هو:", a: ["ذو الحليفة", "الجحفة", "يلملم"], c: 1, info: "الجحفة هي ميقات أهل المغرب ومصر والشام." },
+            { q: "كم عدد أركان الحج في المذهب المالكي؟", a: ["4 أركان", "5 أركان", "7 أركان"], c: 0, info: "الأركان هي: الإحرام، السعي، الوقوف بعرفة، طواف الإفاضة." },
+            { q: "طواف القدوم بالنسبة للمحرم بالحج المفرد حكمه:", a: ["ركن", "واجب", "مندوب"], c: 1, info: "طواف القدوم واجب عند المالكية، ومن تركه لزمه دم." },
+            { q: "يبدأ السعي بين الصفا والمروة من جبل:", a: ["المروة", "عرفة", "الصفا"], c: 2, info: "نبدأ دائماً بالصفا ونختم بالمروة." },
+            { q: "ما هو 'الركن الأعظم' الذي يفوت الحج بفواته؟", a: ["طواف الإفاضة", "الوقوف بعرفة", "السعي"], c: 1, info: "لقوله ﷺ: 'الحج عرفة'." },
+            { q: "متى يبدأ وقت الوقوف بعرفة (الركن)؟", a: ["ليلة العيد فقط", "نهار يوم 9 فقط", "بين الزوال وفجر العيد"], c: 2, info: "يتحقق الركن بحضور لحظة من ليلة العيد بعرفة." },
+            { q: "أين يصلي الحاج المغرب والعشاء ليلة العيد؟", a: ["في منى", "في مزدلفة", "في مكة"], c: 1, info: "من السنة والواجب النزول بمزدلفة وصلاة العشاءين فيها." },
+            { q: "ما حكم المبيت بمزدلفة عند المالكية؟", a: ["ركن", "واجب", "سنة"], c: 1, info: "المبيت بمزدلفة واجب يُجبر بدم عند المالكية." },
+            { q: "كم عدد الجمرات التي ترمى يوم العيد (جمرة العقبة)؟", a: ["7 حصيات", "3 حصيات", "21 حصاة"], c: 0, info: "نرمي جمرة العقبة بسبع حصيات متعاقبات." },
+            { q: "تتحلل المحرمة من إحرامها بقص شعرها قدر:", a: ["شبر كامل", "أنملة (رأس الأصبع)", "نصف الرأس"], c: 1, info: "النساء يقصرن ولا يحلقن، والقدر هو الأنملة." },
+            { q: "طواف الإفاضة يسمى أيضاً طواف:", a: ["القدوم", "الوداع", "الزيارة"], c: 2, info: "طواف الإفاضة هو ركن الحج الأساسي بعد العودة من منى." },
+            { q: "ما حكم طواف الوداع في المشهور عند المالكية؟", a: ["ركن", "واجب", "مندوب (مستحب)"], c: 2, info: "ينفرد المالكية بكون طواف الوداع مندوباً لا يجب الدم بتركه." },
+            { q: "بماذا يتحلل الحاج 'التحلل الأصغر'؟", a: ["بالنية", "برمي جمرة العقبة", "بالعودة لبلده"], c: 1, info: "التحلل الأصغر يكون بالرمي (أو الحلق/التقصير) ويبيح كل شيء إلا النساء." },
+            { q: "يوم التروية هو اليوم:", a: ["الثامن من ذي الحجة", "التاسع من ذي الحجة", "العاشر من ذي الحجة"], c: 0, info: "اليوم الثامن يسمى يوم التروية ويكون الحاج فيه بمنى." },
+            { q: "ما حكم السعي بين الصفا والمروة؟", a: ["واجب", "ركن", "سنة"], c: 1, info: "السعي ركن أساسي في المذهب المالكي." },
+            { q: "من محظورات الإحرام على المرأة لبس:", a: ["الذهب", "الثياب الملونة", "النقاب والقفازين"], c: 2, info: "المحرمة لا تنتقب ولا تلبس القفازين." },
+            { q: "تبدأ أيام التشريق من يوم:", a: ["9 ذي الحجة", "11 ذي الحجة", "10 ذي الحجة"], c: 1, info: "أيام التشريق هي 11 و 12 و 13 من ذي الحجة." },
+            { q: "متى يكون رمي الجمار الثلاث في أيام التشريق؟", a: ["قبل الفجر", "بعد الزوال (الظهر)", "عند الشروق"], c: 1, info: "الرمي في أيام التشريق يكون بعد زوال الشمس." },
+            { q: "ما جزاء الحج المبرور كما في الحديث؟", a: ["المال", "الجنة", "الصحة"], c: 1, info: "لقوله ﷺ: 'والحج المبرور ليس له جزاء إلا الجنة'." }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+        let canAnswer = true;
+        let timerInterval;
+        let seconds = 0;
+
+        function startGame() {
+            document.getElementById('intro-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            startTimer();
+            showQuestion();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                seconds++;
+                let min = Math.floor(seconds / 60);
+                let sec = seconds % 60;
+                document.getElementById('timer').innerText = 
+                    `${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        function showQuestion() {
+            canAnswer = true;
+            const q = quizData[currentQ];
+            document.getElementById('question-number').innerText = `${currentQ + 1} / 20`;
+            document.getElementById('progress-bar').style.width = `${((currentQ + 1) / 20) * 100}%`;
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('feedback-area').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            q.a.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn w-full p-4 border-2 border-emerald-100 rounded-2xl font-bold text-right text-emerald-800 flex items-center justify-between";
+                btn.innerHTML = `<span>${opt}</span><span class="opacity-0 group-hover:opacity-100">⬅️</span>`;
+                btn.onclick = () => checkAnswer(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(idx, btn) {
+            if (!canAnswer) return;
+            canAnswer = false;
+
+            const q = quizData[currentQ];
+            const feedback = document.getElementById('feedback-area');
+            const btns = document.querySelectorAll('.option-btn');
+
+            if (idx === q.c) {
+                score += 5;
+                btn.classList.add('correct');
+                feedback.innerHTML = `✅ رائعة! ${q.info}`;
+                feedback.className = "mt-6 p-4 rounded-xl text-center font-bold bg-green-50 text-green-700 block animate-bounce";
+                document.getElementById('sound-correct').play().catch(() => {});
+            } else {
+                btn.classList.add('wrong');
+                btns[q.c].classList.add('correct');
+                feedback.innerHTML = `❌ إجابة غير دقيقة. ${q.info}`;
+                feedback.className = "mt-6 p-4 rounded-xl text-center font-bold bg-red-50 text-red-700 block";
+                document.getElementById('sound-wrong').play().catch(() => {});
+            }
+
+            document.getElementById('score-display').innerText = score;
+            document.getElementById('next-btn').classList.remove('hidden');
+            feedback.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQ++;
+            if (currentQ < quizData.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            clearInterval(timerInterval);
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            
+            document.getElementById('final-score').innerText = score;
+            
+            const title = document.getElementById('result-title');
+            const msg = document.getElementById('result-msg');
+            const emoji = document.getElementById('result-emoji');
+
+            if (score >= 90) {
+                title.innerText = "ما شاء الله! فقيهة متميزة";
+                msg.innerText = "لقد أبدعتِ في معرفة مناسك الحج بكل دقة. مدرسة الزهراء فخورة بكِ!";
+                emoji.innerText = "👑";
+                emoji.classList.add('winner-anim');
+            } else if (score >= 70) {
+                title.innerText = "أحسنتِ يا بطلة!";
+                msg.innerText = "إجاباتكِ رائعة جداً، واصلي الاجتهاد في تعلم أحكام دينكِ.";
+                emoji.innerText = "🌟";
+            } else {
+                title.innerText = "محاولة جيدة";
+                msg.innerText = "راجعي درس الحج مرة أخرى في خريطة المناسك وحاولي مجدداً لتحصلي على الدرجة الكاملة.";
+                emoji.innerText = "📚";
+            }
+        }
+    </script>
+</body>
+</html>
+
+```
